@@ -200,6 +200,11 @@ function play(item) {
   $('external').disabled = false;
   loadStream(item.streams[0].url);
   render();
+  // On the stacked mobile layout the player sits below the schedule list; jump to it so
+  // picking a match doesn't leave the user staring at the list they just tapped in.
+  if (window.matchMedia('(max-width: 820px)').matches) {
+    $('playerWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 async function refresh(force) {
