@@ -21,6 +21,21 @@ const state = {
   streamUrl: null,
 };
 
+// True only in the web build (window.api.createPlayer is defined there, see web/api.js).
+// There, the player iframe is sandboxed with no allow-popups/allow-top-navigation (see
+// web/api.js), so the browser itself refuses every pop-up and whole-page redirect the
+// embedded page tries. The desktop app already blocks ads at the network level instead.
+const isWebPlayer = typeof window.api.createPlayer === 'function';
+let redirectGuardArmed = false;
+
+// Belt-and-suspenders: if the sandbox ever let a top-level navigation through, the
+// browser's native "leave site?" prompt gives the user a chance to cancel it.
+function armRedirectGuard() {
+  if (redirectGuardArmed || !isWebPlayer) return;
+  redirectGuardArmed = true;
+  window.addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = ''; });
+}
+
 // All times are shown in WIB, whatever the computer's own timezone is.
 const TZ = 'Asia/Jakarta';
 const timeFmt = new Intl.DateTimeFormat('id-ID', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
@@ -173,6 +188,7 @@ async function loadStream(url) {
   await window.api.adblockReady();
   if (state.streamUrl === url) getPlayer().src = url;
   if (state.tab === 'channels') renderChannels();
+  armRedirectGuard();
 }
 
 function play(item) {
