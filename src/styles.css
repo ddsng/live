@@ -98,7 +98,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 820px) {
   html, body { height: auto; }
   body { display: flex; flex-direction: column; overflow: visible; min-height: 100vh; }
-  .sidebar { max-height: 48vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  /* height (not max-height) + overflow:hidden so the sidebar always clips at exactly this
+     size — if its flex children ever mis-measure, the schedule list scrolls inside this box
+     instead of spilling out and ending up visually covered by .stage underneath it. */
+  .sidebar { height: 42vh; overflow: hidden; border-right: 0; border-bottom: 1px solid var(--line); }
+  .list { -webkit-overflow-scrolling: touch; }
   .status { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .stage { padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); gap: 10px; }
   .now { flex-direction: column; align-items: stretch; gap: 10px; }
